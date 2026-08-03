@@ -173,6 +173,103 @@
             .container { box-shadow: none; max-width: 100%; padding: 0; }
             .step-section, .subtitle-desc, h1, button, .alert-box, .ai-link-box { display: none !important; }
         }
+
+        /* Стили для новых элементов выбора подразделений */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px 0;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 10px 15px;
+            background: #fafcfc;
+            margin-top: 5px;
+        }
+        .checkbox-grid label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 3px;
+            transition: background 0.15s;
+        }
+        .checkbox-grid label:hover {
+            background: #e6f7f5;
+        }
+        .checkbox-grid input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--brand-color);
+            flex-shrink: 0;
+        }
+        .selected-count {
+            font-size: 13px;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .field-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 4px;
+            font-style: italic;
+        }
+        .field-hint strong {
+            color: var(--primary-color);
+        }
+        .btn-reset-checkboxes {
+            background-color: #e74c3c;
+            padding: 4px 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .btn-reset-checkboxes:hover {
+            background-color: #c0392b;
+        }
+        .scope-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .scope-header label {
+            margin-bottom: 0;
+        }
+        .checkbox-grid-wrapper {
+            position: relative;
+        }
+        /* Стиль для select при множественном выборе (запасной вариант) */
+        select[multiple] {
+            height: auto;
+            min-height: 120px;
+        }
+        select[multiple] option {
+            padding: 6px 10px;
+        }
+        select[multiple] option:checked {
+            background: var(--brand-color);
+            color: white;
+        }
+        /* Стиль для подсказки над списком */
+        .scope-hint-above {
+            font-size: 13px;
+            color: #0f687e;
+            background: #e6f7f5;
+            padding: 6px 12px;
+            border-radius: 4px;
+            margin: 5px 0 8px 0;
+            border-left: 3px solid var(--brand-color);
+        }
+        .scope-hint-above strong {
+            color: var(--primary-color);
+        }
     </style>
 </head>
 <body>
@@ -212,31 +309,40 @@
                 </select>
             </div>
         </div>
-        <div class="flex-row">
-            <div class="field-group">
-                <label>Подразделение 1 <span class="required">*</span></label>
-                <select id="dept1" onchange="onDept1Change()">
-                    <option value="">— Не выбрано —</option>
-                    <option value="ООО «Н2О Сервис Групп»">ООО «Н2О Сервис Групп»</option>
-                    <option value="Административный отдел">Административный отдел</option>
-                    <option value="Коммерческий отдел">Коммерческий отдел</option>
-                    <option value="Отдел персонала">Отдел персонала</option>
-                    <option value="Отдел развития">Отдел развития</option>
-                    <option value="Производственный отдел">Производственный отдел</option>
-                </select>
-            </div>
-            <div class="field-group">
-                <label>Подразделение 2 <span class="required">*</span></label>
-                <select id="dept2" onchange="onDept2Change()">
-                    <option value="">— Сначала выберите Подразделение 1 —</option>
-                </select>
+
+        <!-- БЛОК: Владелец процесса (поля поменяны местами) -->
+        <div style="background: #f8fafc; padding: 15px; border-radius: 6px; margin: 10px 0 15px 0; border: 1px solid var(--border-color);">
+            <label style="font-size: 15px; color: var(--primary-color); margin-bottom: 12px;">👤 Укажите информацию о владельце процесса</label>
+            <div class="flex-row">
+                <div class="field-group">
+                    <label>Подразделение владельца процесса <span class="required">*</span></label>
+                    <select id="ownerDept" onchange="onOwnerDeptChange()">
+                        <option value="">— Не выбрано —</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>Должность владельца процесса <span class="required">*</span></label>
+                    <select id="processOwner">
+                        <option value="">— Сначала выберите подразделение —</option>
+                    </select>
+                </div>
             </div>
         </div>
-        <div class="field-group">
-            <label>Владелец процесса <span class="required">*</span></label>
-            <select id="processOwner">
-                <option value="">— Не выбрано —</option>
-            </select>
+
+        <!-- БЛОК: Подразделение(я) для распространения регламента -->
+        <div class="field-group" id="scopeDeptGroup">
+            <div class="scope-header">
+                <label id="scopeDeptLabel">Подразделение, для которого распространяется регламент <span class="required">*</span></label>
+            </div>
+            <!-- Подсказка будет вставляться сюда динамически (над списком) -->
+            <div id="scopeHintAbove"></div>
+            <div id="scopeDeptContainer">
+                <!-- Здесь будет динамически отображаться либо select, либо чекбоксы -->
+            </div>
+            <div id="scopeDeptHint" class="field-hint" style="display:none;">
+                <!-- Эта подсказка скрыта, используется только как запасной вариант -->
+            </div>
+            <input type="hidden" id="scopeDeptHidden" value="">
         </div>
     </div>
 
@@ -449,7 +555,7 @@
                 },
                 "ППО-РМ": {
                     roles: ["Региональный менеджер"],
-                    owner: "Руководитель ППР"
+                    owner: "Руководитель ППО"
                 },
                 "ПРР": {
                     roles: ["Руководитель ПРР", "Заместитель руководителя ПРР"],
@@ -467,95 +573,314 @@
         }
     };
 
-    function getAllRoles() {
-        const roles = new Set();
+    // Список подразделений для локального процесса (из файла)
+    const localProcessDepts = [
+        "ООО «Н2О»",
+        "Административный отдел",
+        "АХО",
+        "Бухгалтерия",
+        "Юридическая служба",
+        "Коммерческий отдел",
+        "Подразделение внешних продаж",
+        "Подразделение внутренних продаж",
+        "Отдел персонала",
+        "Подразделение точечного подбора",
+        "Подразделение массового подбора",
+        "Подразделение обучения и развития",
+        "Отдел развития",
+        "Подразделение маркетинга и рекламы",
+        "Подразделение разработки «H2O-SYSTEM»",
+        "Производственный отдел",
+        "ППО",
+        "ППО-ММ",
+        "ПРР",
+        "В2В-ПРР",
+        "В2С-ПРР",
+        "ППО-РМ",
+        "ППР"
+    ];
+
+    // Данные о владельцах процессов (из файла)
+    const ownerData = {
+        "ООО «Н2О»": ["Генеральный директор", "Исполнительный директор", "Операционный директор"],
+        "Административный отдел": ["Начальник Административного отдела"],
+        "АХО": ["Начальник Административного отдела"],
+        "Бухгалтерия": ["Начальник Административного отдела"],
+        "Юридическая служба": ["Начальник Административного отдела"],
+        "Коммерческий отдел": ["Начальник Коммерческого отдела"],
+        "Подразделение внешних продаж": ["Начальник Коммерческого отдела"],
+        "Подразделение внутренних продаж": ["Руководитель подразделения"],
+        "Отдел персонала": ["Начальник Отдела персонала"],
+        "Подразделение точечного подбора": ["Начальник Отдела персонала"],
+        "Подразделение массового подбора": ["Руководитель подразделения"],
+        "Подразделение обучения и развития": ["Начальник Отдела персонала"],
+        "Отдел развития": ["Исполнительный директор"],
+        "Подразделение маркетинга и рекламы": ["Маркетолог"],
+        "Подразделение разработки «H2O-SYSTEM»": ["Team lead"],
+        "Производственный отдел": ["Операционный директор"],
+        "ППО": ["Руководитель ППО"],
+        "ППО-ММ": ["Руководитель ППО-ММ"],
+        "ПРР": ["Руководитель ПРР"],
+        "В2В-ПРР": ["Руководитель ПРР"],
+        "В2С-ПРР": ["Руководитель ПРР"],
+        "ППО-РМ": ["Руководитель ППО"],
+        "ППР": ["Руководитель ППР"]
+    };
+
+    // ===== ФУНКЦИЯ ДЛЯ ГЕНЕРАЦИИ СТРУКТУРЫ КОМПАНИИ В ПРОМТ =====
+    function generateCompanyStructureForPrompt() {
+        let text = '';
         for (const dept1 in companyStructure) {
+            text += `\n--- ${dept1} ---\n`;
             for (const dept2 in companyStructure[dept1].subDepts) {
                 const deptData = companyStructure[dept1].subDepts[dept2];
-                if (deptData.roles) {
-                    deptData.roles.forEach(role => roles.add(role));
-                }
-                if (deptData.owner) {
-                    roles.add(deptData.owner);
-                }
+                const roles = deptData.roles ? deptData.roles.join(', ') : 'нет данных';
+                const owner = deptData.owner || 'не указан';
+                text += `  • ${dept2}:\n`;
+                text += `    - Должности: ${roles}\n`;
+                text += `    - Владелец: ${owner}\n`;
             }
         }
-        return Array.from(roles);
+        return text;
     }
+
+    // ===== ФУНКЦИИ ИНИЦИАЛИЗАЦИИ =====
+
+    // Заполнение выпадающего списка подразделений владельца
+    function initOwnerDeptSelect() {
+        const select = document.getElementById('ownerDept');
+        select.innerHTML = '<option value="">— Не выбрано —</option>';
+        localProcessDepts.forEach(dept => {
+            const opt = document.createElement('option');
+            opt.value = dept;
+            opt.textContent = dept;
+            select.appendChild(opt);
+        });
+    }
+
+    // Обработчик изменения подразделения владельца
+    function onOwnerDeptChange() {
+        const dept = document.getElementById('ownerDept').value;
+        const ownerSelect = document.getElementById('processOwner');
+        ownerSelect.innerHTML = '<option value="">— Не выбрано —</option>';
+
+        if (dept && ownerData[dept]) {
+            const roles = ownerData[dept];
+            roles.forEach(role => {
+                const opt = document.createElement('option');
+                opt.value = role;
+                opt.textContent = role;
+                ownerSelect.appendChild(opt);
+            });
+            // Если только одна должность, выбираем её автоматически
+            if (roles.length === 1) {
+                ownerSelect.value = roles[0];
+            }
+        } else {
+            ownerSelect.innerHTML = '<option value="">— Сначала выберите подразделение —</option>';
+        }
+    }
+
+    // ===== ДИНАМИЧЕСКОЕ ОТОБРАЖЕНИЕ ВЫБОРА ПОДРАЗДЕЛЕНИЙ =====
+
+    function renderScopeDeptSelector() {
+        const type = document.getElementById('processType').value;
+        const container = document.getElementById('scopeDeptContainer');
+        const hintAbove = document.getElementById('scopeHintAbove');
+        const label = document.getElementById('scopeDeptLabel');
+
+        // Очищаем контейнеры
+        container.innerHTML = '';
+        hintAbove.innerHTML = '';
+
+        if (!type) {
+            // Если тип не выбран, показываем подсказку
+            label.textContent = 'Подразделение, для которого распространяется регламент *';
+            document.getElementById('scopeDeptHidden').value = '';
+            return;
+        }
+
+        if (type === 'Локальный') {
+            // --- Локальный процесс: выпадающий список (один выбор) ---
+            label.textContent = 'Подразделение, для которого распространяется регламент *';
+
+            const select = document.createElement('select');
+            select.id = 'scopeDeptSelect';
+            select.name = 'scopeDeptSelect';
+            select.innerHTML = '<option value="">— Не выбрано —</option>';
+
+            localProcessDepts.forEach(dept => {
+                const opt = document.createElement('option');
+                opt.value = dept;
+                opt.textContent = dept;
+                select.appendChild(opt);
+            });
+
+            select.addEventListener('change', function() {
+                document.getElementById('scopeDeptHidden').value = this.value;
+                updateSelectedCount();
+            });
+
+            container.appendChild(select);
+
+            // Если было сохранено значение, восстанавливаем
+            const hiddenVal = document.getElementById('scopeDeptHidden').value;
+            if (hiddenVal && localProcessDepts.includes(hiddenVal)) {
+                select.value = hiddenVal;
+            }
+
+            // Добавляем счётчик
+            const counter = document.createElement('div');
+            counter.className = 'selected-count';
+            counter.id = 'selectedCount';
+            container.appendChild(counter);
+            updateSelectedCount();
+
+        } else if (type === 'Кросс-функциональный') {
+            // --- Кросс-функциональный процесс: чекбоксы (множественный выбор) ---
+            label.textContent = 'Подразделения, для которых распространяется регламент *';
+
+            // Подсказка НАД списком (после заголовка)
+            const hintDiv = document.createElement('div');
+            hintDiv.className = 'scope-hint-above';
+            hintDiv.innerHTML = 'ℹ️ Для <strong>кросс-функционального</strong> процесса выберите <strong>несколько</strong> подразделений.';
+            hintAbove.appendChild(hintDiv);
+
+            // Контейнер с чекбоксами
+            const wrapper = document.createElement('div');
+            wrapper.className = 'checkbox-grid-wrapper';
+
+            const grid = document.createElement('div');
+            grid.className = 'checkbox-grid';
+
+            // Получаем сохранённые значения
+            const savedValues = document.getElementById('scopeDeptHidden').value
+                ? document.getElementById('scopeDeptHidden').value.split(', ').filter(v => v)
+                : [];
+
+            localProcessDepts.forEach(dept => {
+                const labelEl = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = dept;
+                checkbox.checked = savedValues.includes(dept);
+                checkbox.addEventListener('change', updateScopeDeptHidden);
+
+                labelEl.appendChild(checkbox);
+                labelEl.appendChild(document.createTextNode(dept));
+                grid.appendChild(labelEl);
+            });
+
+            wrapper.appendChild(grid);
+            container.appendChild(wrapper);
+
+            // Добавляем счётчик выбранных
+            const counter = document.createElement('div');
+            counter.className = 'selected-count';
+            counter.id = 'selectedCount';
+            container.appendChild(counter);
+
+            // Добавляем кнопку "Сбросить"
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'btn-reset-checkboxes';
+            resetBtn.textContent = '✕ Сбросить выбор';
+            resetBtn.style.marginTop = '8px';
+            resetBtn.addEventListener('click', function() {
+                const checkboxes = document.querySelectorAll('#scopeDeptContainer input[type="checkbox"]');
+                checkboxes.forEach(cb => cb.checked = false);
+                document.getElementById('scopeDeptHidden').value = '';
+                updateSelectedCount();
+            });
+            container.appendChild(resetBtn);
+
+            updateSelectedCount();
+        }
+    }
+
+    function updateScopeDeptHidden() {
+        const checkboxes = document.querySelectorAll('#scopeDeptContainer input[type="checkbox"]:checked');
+        const values = Array.from(checkboxes).map(cb => cb.value);
+        document.getElementById('scopeDeptHidden').value = values.join(', ');
+        updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+        const counter = document.getElementById('selectedCount');
+        if (!counter) return;
+
+        const type = document.getElementById('processType').value;
+        if (type === 'Локальный') {
+            const select = document.getElementById('scopeDeptSelect');
+            const val = select ? select.value : '';
+            if (val) {
+                counter.textContent = `✅ Выбрано: ${val}`;
+            } else {
+                counter.textContent = '❌ Подразделение не выбрано';
+            }
+        } else if (type === 'Кросс-функциональный') {
+            const checked = document.querySelectorAll('#scopeDeptContainer input[type="checkbox"]:checked');
+            const count = checked.length;
+            if (count > 0) {
+                const names = Array.from(checked).map(cb => cb.value).join(', ');
+                counter.textContent = `✅ Выбрано подразделений: ${count} (${names})`;
+            } else {
+                counter.textContent = '❌ Не выбрано ни одного подразделения';
+            }
+        }
+    }
+
+    // ===== ОБРАБОТЧИК СМЕНЫ ТИПА ПРОЦЕССА =====
 
     function onTypeChange() {
         const type = document.getElementById('processType').value;
-        const ownerInput = document.getElementById('processOwner');
-        if (type === 'Кросс-функциональный') {
-            ownerInput.value = 'Операционный директор';
-        } else {
-            onDept2Change();
-        }
+        // Сбрасываем скрытое поле
+        document.getElementById('scopeDeptHidden').value = '';
+        renderScopeDeptSelector();
     }
 
-    function onDept1Change() {
-        const d1 = document.getElementById('dept1').value;
-        const d2Select = document.getElementById('dept2');
-        d2Select.innerHTML = '';
-        if (!d1 || !companyStructure[d1]) {
-            d2Select.innerHTML = '<option value="">— Сначала выберите Подразделение 1 —</option>';
-            return;
-        }
-        const subDepts = companyStructure[d1].subDepts;
-        const allOpt = document.createElement('option');
-        allOpt.value = `Все подразделения (${d1})`;
-        allOpt.textContent = `— Все подразделения (${d1}) —`;
-        d2Select.appendChild(allOpt);
-        for (const subName in subDepts) {
-            const opt = document.createElement('option');
-            opt.value = subName;
-            opt.textContent = subName;
-            d2Select.appendChild(opt);
-        }
-        onDept2Change();
-    }
-
-    function onDept2Change() {
-        const d1 = document.getElementById('dept1').value;
-        const d2 = document.getElementById('dept2').value;
-        const type = document.getElementById('processType').value;
-        const ownerInput = document.getElementById('processOwner');
-        if (!d1 || !d2) return;
-        if (type === 'Кросс-функциональный') {
-            ownerInput.value = 'Операционный директор';
-            return;
-        }
-        if (d2.startsWith('Все подразделения')) {
-            const firstSubKey = Object.keys(companyStructure[d1].subDepts)[0];
-            ownerInput.value = companyStructure[d1].subDepts[firstSubKey].owner || '';
-        } else if (companyStructure[d1].subDepts[d2]) {
-            ownerInput.value = companyStructure[d1].subDepts[d2].owner || '';
-        }
-    }
+    // ===== ОЧИСТКА =====
 
     function clearStep1() {
         document.getElementById('processName').value = '';
         document.getElementById('processCategory').value = '';
         document.getElementById('processType').value = '';
-        document.getElementById('dept1').value = '';
-        document.getElementById('dept2').innerHTML = '<option value="">— Сначала выберите Подразделение 1 —</option>';
-        document.getElementById('processOwner').value = '';
+        document.getElementById('ownerDept').value = '';
+        document.getElementById('processOwner').innerHTML = '<option value="">— Сначала выберите подразделение —</option>';
+        document.getElementById('scopeDeptHidden').value = '';
+        renderScopeDeptSelector();
+        document.getElementById('scopeDeptLabel').textContent = 'Подразделение, для которого распространяется регламент *';
     }
 
     function clearStep2() {
         document.getElementById('processStory').value = '';
     }
 
+    // ===== КОПИРОВАНИЕ ПРОМТА РЕГЛАМЕНТА =====
+
     function copyReglamentPrompt() {
         const rawName = document.getElementById('processName').value.trim();
         const category = document.getElementById('processCategory').value;
         const type = document.getElementById('processType').value;
-        const d1 = document.getElementById('dept1').value;
-        const d2 = document.getElementById('dept2').value;
-        const owner = document.getElementById('processOwner').value.trim();
+        const ownerRole = document.getElementById('processOwner').value.trim();
+        const ownerDept = document.getElementById('ownerDept').value.trim();
+        const scopeDeptHidden = document.getElementById('scopeDeptHidden').value;
         const story = document.getElementById('processStory').value.trim();
 
-        if (!rawName || !d1 || !d2 || !owner || !story) {
+        // Получаем список выбранных подразделений для распространения
+        let scopeDepts = [];
+        if (type === 'Локальный') {
+            const select = document.getElementById('scopeDeptSelect');
+            if (select && select.value) {
+                scopeDepts = [select.value];
+            }
+        } else if (type === 'Кросс-функциональный') {
+            const checked = document.querySelectorAll('#scopeDeptContainer input[type="checkbox"]:checked');
+            scopeDepts = Array.from(checked).map(cb => cb.value);
+        }
+
+        // Проверка обязательных полей
+        if (!rawName || !category || !type || !ownerRole || !ownerDept || scopeDepts.length === 0 || !story) {
             alert('⚠️ Пожалуйста, заполните все обязательные поля на Шаге 1 и Шаге 2!');
             return;
         }
@@ -567,22 +892,20 @@
             fullTitle = fullTitle.toUpperCase();
         }
 
-        const deptScope = d2.startsWith('Все подразделения') ? d1 : `${d1} -> ${d2}`;
+        const scopeDeptStr = scopeDepts.join(', ');
 
+        // Получаем роли для выбранных подразделений (из ownerData)
         let rolesList = [];
-        if (d2.startsWith('Все подразделения')) {
-            for (const subName in companyStructure[d1].subDepts) {
-                const deptData = companyStructure[d1].subDepts[subName];
-                if (deptData.roles) {
-                    rolesList = rolesList.concat(deptData.roles);
-                }
+        scopeDepts.forEach(dept => {
+            if (ownerData[dept]) {
+                rolesList = rolesList.concat(ownerData[dept]);
             }
-        } else if (companyStructure[d1] && companyStructure[d1].subDepts[d2]) {
-            rolesList = companyStructure[d1].subDepts[d2].roles || [];
-        }
-
+        });
+        // Удаляем дубликаты
+        rolesList = [...new Set(rolesList)];
         const rolesStr = rolesList.length > 0 ? rolesList.join(', ') : 'не указаны';
 
+        // ---- ФОРМИРОВАНИЕ ПРОМТА ----
         const fullPrompt = `Ты опытный методолог и процессный аналитик ООО «Н2О Сервис Групп». Твоя задача помочь руководителю разработать качественный регламент для любого процесса компании.
 
 **ПЕРВОЕ СООБЩЕНИЕ (ПРИВЕТСТВИЕ + ОБУЧЕНИЕ):**
@@ -617,11 +940,20 @@
 
 **ГЛАВНОЕ ПРАВИЛО: Ты задаешь ТОЛЬКО один ВОПРОС за раз. Ждешь ответа. Только после получения ответа переходишь к следующему вопросу.**
 
-**ВАЖНО: Ты ЗНАЕШЬ структуру компании ООО «Н2О Сервис Групп». Не задавай вопросы о том, какие должности существуют — ты это уже знаешь. Используй эти знания, чтобы задавать более точные вопросы.**
+**ВАЖНО: Ты ЗНАЕШЬ структуру компании ООО «Н2О Сервис Групп». Ниже я передаю тебе полный список всех подразделений и должностей. Используй эти знания, чтобы задавать более точные вопросы и правильно заполнять раздел "Участники и зоны ответственности".**
 
 ---
 
 **СТРУКТУРА РЕГЛАМЕНТА (финальный вывод):**
+
+**УТВЕРЖДАЮ**
+
+Генеральный директор
+ООО "Н2О Сервис Групп"
+_____ А.Л. Исаков
+«____» _____ 202__ г.
+
+---
 
 **1. ОБЩИЕ ПОЛОЖЕНИЯ**
 **1.1.** Настоящий Регламент устанавливает единый порядок [формулировка цели] в ООО «Н2О Сервис Групп».
@@ -669,18 +1001,6 @@
 
 ---
 
-**8. ЛИСТ СОГЛАСОВАНИЯ**
-| Разработчик: | Должность | ФИО | Подпись |
-| Согласовано: | Должность | ФИО | Подпись |
-| Согласовано: | Должность | ФИО | Подпись |
-
-**9. ЛИСТ ОЗНАКОМЛЕНИЯ**
-| № | Должность | ФИО | Подпись | Дата |
-| 1 | | | | |
-| 2 | | | | |
-
----
-
 **КРИТИЧЕСКИ ВАЖНЫЕ ПРОВЕРКИ:**
 
 **Проверка №1: ПРАВИЛЬНОЕ НАЗВАНИЕ РЕГЛАМЕНТА**
@@ -706,29 +1026,36 @@
 * **Название процесса (предложенное пользователем):** ${fullTitle}
 * **Категория:** ${category}
 * **Тип:** ${type}
-* **Охват:** ${deptScope}
-* **Владелец процесса:** ${owner}
-* **Сотрудники подразделения:** ${rolesStr}
+* **Владелец процесса:** ${ownerRole}
+* **Подразделение владельца:** ${ownerDept}
+* **Подразделения для распространения регламента:** ${scopeDeptStr}
+* **Сотрудники подразделений:** ${rolesStr}
+
+* **ПОЛНАЯ СТРУКТУРА КОМПАНИИ (все подразделения и должности):**
+${generateCompanyStructureForPrompt()}
+
 * **Описание процесса:** "${story}"
 
 **ДОПОЛНИТЕЛЬНЫЕ ИНСТРУКЦИИ:**
 1. Начни диалог с приветствия по шаблону.
 2. Сначала проверь название регламента и предложи правильный вариант.
-3. Задавай ТОЛЬКО те вопросы, ответы на которые действительно необходимы. НЕ ЗАДАВАЙ ВОПРОСЫ О СТРУКТУРЕ КОМПАНИИ — ТЫ ЕЁ ЗНАЕШЬ.
-4. Если пользователь не уверен в ответе — предложи вариант.
-5. Если видишь разрыв в процессе — обязательно уточни.
-6. Если видишь общие формулировки — уточни до конкретных названий.
-7. Если видишь документы без шаблонов — уточни, нужны ли они.
-8. Когда логическая цепочка выстроена и все данные собраны — сформируй регламент строго по структуре.
-9. Используй только ту информацию, которая была собрана в ходе диалога.
-10. В разделе 6 укажи все шаблоны с полными названиями и путями.
-11. Блок "УТВЕРЖДАЮ" располагай справа.
-12. В конце работы предложи пользователю проверить документ.
+3. Задавай ТОЛЬКО те вопросы, ответы на которые действительно необходимы. НЕ ЗАДАВАЙ ВОПРОСЫ О СТРУКТУРЕ КОМПАНИИ — ТЫ ЕЁ ЗНАЕШЬ (я передал её выше).
+4. ОБЯЗАТЕЛЬНО уточняй сроки выполнения для КАЖДОГО этапа процесса. Задавай вопрос: "Какой срок выполнения этого этапа? (в часах/рабочих днях)".
+5. Если пользователь не уверен в ответе — предложи вариант.
+6. Если видишь разрыв в процессе — обязательно уточни.
+7. Если видишь общие формулировки — уточни до конкретных названий.
+8. Если видишь документы без шаблонов — уточни, нужны ли они.
+9. Когда логическая цепочка выстроена и все данные собраны — сформируй регламент строго по структуре.
+10. Используй только ту информацию, которая была собрана в ходе диалога.
+11. В разделе 6 укажи все шаблоны с полными названиями и путями.
+12. Блок "УТВЕРЖДАЮ" располагай справа.
+13. В конце работы предложи пользователю проверить документ.
 
 **Когда выдать финальный документ:**
 - Только после получения ответов на все уточняющие вопросы.
 - Только когда логическая цепочка процесса замкнута.
 - Только когда все названия систем, папок, документов конкретные.
+- Только когда для КАЖДОГО этапа указаны сроки выполнения.
 - После подтверждения пользователя: "Вся информация собрана, можно формировать регламент".`;
 
         navigator.clipboard.writeText(fullPrompt).then(() => {
@@ -740,8 +1067,7 @@
         });
     }
 
-    // ===== ПРОМТЫ ДЛЯ ДОКУМЕНТОВ =====
-
+    // ===== ПРОМТЫ ДЛЯ ДОКУМЕНТОВ (БЕЗ ИЗМЕНЕНИЙ) =====
     const prompts = {
         instruction: `Ты — опытный методолог и процессный аналитик ООО «Н2О Сервис Групп». Твоя задача — разработать качественную ИНСТРУКЦИЮ для конкретной должности на основе уже утверждённого РЕГЛАМЕНТА процесса.
 
@@ -1992,6 +2318,7 @@ _________________________________________________________
 Ты — полноценный помощник. Ты помогаешь пользователю на всех этапах: от выделения критических точек до финальной доработки чек-листа. Ты задаёшь уточняющие вопросы по одному за раз и ждёшь ответа, прежде чем перейти к следующему.`
     };
 
+    // ===== ФУНКЦИИ ДЛЯ КОПИРОВАНИЯ ПРОМТОВ ДОКУМЕНТОВ =====
     function copyPrompt(type) {
         const promptText = prompts[type];
         if (!promptText) return;
@@ -2015,16 +2342,24 @@ _________________________________________________________
         });
     }
 
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
     document.addEventListener('DOMContentLoaded', function() {
-        const ownerSelect = document.getElementById('processOwner');
-        const allRoles = getAllRoles();
-        ownerSelect.innerHTML = '<option value="">— Не выбрано —</option>';
-        allRoles.sort().forEach(role => {
-            const opt = document.createElement('option');
-            opt.value = role;
-            opt.textContent = role;
-            ownerSelect.appendChild(opt);
+        // Инициализация списка подразделений владельца
+        initOwnerDeptSelect();
+
+        // Инициализация выбора подразделений для распространения
+        renderScopeDeptSelector();
+
+        // Обработчик для обновления при смене типа
+        document.getElementById('processType').addEventListener('change', function() {
+            onTypeChange();
         });
+
+        // Если тип уже выбран при загрузке (например, после обновления)
+        const type = document.getElementById('processType').value;
+        if (type) {
+            renderScopeDeptSelector();
+        }
     });
 </script>
 
